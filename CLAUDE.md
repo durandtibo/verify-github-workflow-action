@@ -86,13 +86,15 @@ the action.
   syntax (`${var^^}`, `${!var}`, `mapfile`, ...).
 - Never execute anything from a moving ref: the actionlint installer is pinned to a commit SHA,
   and the default tool versions are exact. Releasing bumps them (see below).
-- Only ship what the action needs at runtime: it is self-contained in `action.yaml` and downloads
-  its tools. Never make it read tests, fixtures or other repo files of this repository, because
-  consumers only get the exported files, and `uses: ./` runs the whole checkout and hides a missing
-  file. `.gitattributes` marks everything except `action.yaml` and `LICENSE` as `export-ignore`.
-  A new file the action reads would be a design change to flag: un-ignore it in `.gitattributes`
-  and add it to `EXPECTED` in `dev/check_export.sh`. Check the exported set with
-  `make check-export` (`git archive --worktree-attributes HEAD | tar t`).
+- Ship everything by default and ignore only the directories that the action does not use at runtime
+  (`.gitattributes`: `.make/`, `dev/`, `review/` and `tests/`). The archive is also what tools such
+  as OpenSSF Scorecard read (the GitHub tarball applies `export-ignore`), so `README.md`,
+  `SECURITY.md` and `.github/` must stay in it. Do not ignore a small file to save space. When the
+  action starts using a new file, add it to `REQUIRED` in `dev/check_export.sh`; if it is in an
+  ignored directory, move it or stop ignoring the directory. Never make the action read the ignored
+  directories. Check the archive with `make check-export` (it runs on the committed `HEAD`) or `git
+archive --worktree-attributes HEAD | tar t`. The action is self-contained in `action.yaml` and
+  downloads its tools; a new file that it reads would be a design change to flag.
 - `github-token` reaches zizmor as `GH_TOKEN` through `env:`; unset it when empty. zizmor gets
   `--format=github` unless the flags contain `--format`.
 - `actionlint` and `zizmor` accept only `true` or `false`; anything else fails.
@@ -117,8 +119,7 @@ the action.
     the others on `ubuntu-latest`. `get-cases`
     turns the file into one matrix cell per case and runner (one `test-cases` job);
     `dev/check_action_case.sh` asserts one case. The header of the workflow counts the cells.
-  - `ci-export.yaml`: `make check-export` (`dev/check_export.sh`) checks that the files exported by
-    `git archive` are exactly the files the action needs (`action.yaml`, `LICENSE`).
+  - `ci-export.yaml`: checks the archive (`make check-export`, `dev/check_export.sh`).
   - `ci-docs.yaml`: `make check-readme-sync` (`dev/check_readme_sync.sh`) compares the inputs and
     defaults of `README.md` with `action.yaml`.
 - `ci-verify-workflows.yaml`: verifies this repo's workflows with the latest released action. It
