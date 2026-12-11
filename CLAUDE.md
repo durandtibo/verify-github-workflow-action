@@ -125,6 +125,8 @@ the action.
   has its own triggers and is deliberately not called from `ci.yaml`.
 - `nightly.yaml`: scheduled entry point that calls `ci-action.yaml` with `use-released: true`. It
   is not part of `ci.yaml`.
+- `release-sign-assets.yaml`: on a published release (or manually for a tag), attaches a signed
+  source archive (Sigstore bundle) to the release so the Scorecard Signed-Releases check has assets.
 - `security-dependency-review.yaml`: dependency review on pull requests.
 - `bot-pin-action.yaml`: scheduled automation that pins actions to SHAs with ratchet and opens a PR.
 - `bot-cancel-stale-queued-runs.yaml`: scheduled automation that cancels stale queued runs.
