@@ -22,6 +22,7 @@ pitfalls.
 - [Requirements](#requirements)
 - [Migration to v0.1.0](#migration-to-v010)
 - [Contributing](#contributing)
+- [Signed release archives](#signed-release-archives)
 - [License](#license)
 
 ## Features
@@ -153,6 +154,12 @@ steps:
 
 Contributions are welcome! Please see [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines on how
 to contribute to this project.
+
+## Signed release archives
+
+A workflow attaches a source archive and its Sigstore bundle (`.sigstore.json`) to each new
+release. Check a downloaded archive with
+`gh attestation verify <archive> --repo durandtibo/verify-github-workflow-action`.
 
 ## License
 
